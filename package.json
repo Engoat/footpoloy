@@ -1,0 +1,9 @@
+{
+  "name": "footpoloy",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Monopoly sur le thème du football",
+  "scripts": {
+    "test": "node --test tests/*.test.js"
+  }
+}
