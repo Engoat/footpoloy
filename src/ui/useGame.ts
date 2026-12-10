@@ -1,0 +1,164 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { apply, newGame, type Seat } from "../engine/game";
+import { randomRng } from "../engine/rng";
+import { GameError, type Action, type Effect, type GameState } from "../engine/types";
+
+const SAVE_KEY = "footpoloy.partie";
+const FAST_KEY = "footpoloy.rapide";
+
+export function loadSave(): GameState | null {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return null;
+    const state = JSON.parse(raw) as GameState;
+    return state.version === 2 ? state : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeSave(state: GameState | null) {
+  try {
+    if (state) localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+    else localStorage.removeItem(SAVE_KEY);
+  } catch {
+    // private browsing or full storage: the game goes on without saving
+  }
+}
+
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+export interface View {
+  /** Pawn positions shown while a move is animated; null once it is over. */
+  positions: number[] | null;
+  dice: [number, number] | null;
+  rolling: boolean;
+}
+
+export function useGame() {
+  const [state, setState] = useState<GameState | null>(null);
+  const [view, setView] = useState<View>({ positions: null, dice: null, rolling: false });
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [card, setCard] = useState<{ id: string; player: number } | null>(null);
+  const [fast, setFastState] = useState(() => {
+    try {
+      return localStorage.getItem(FAST_KEY) === "1";
+    } catch {
+      return false;
+    }
+  });
+  const stateRef = useRef(state);
+  stateRef.current = state;
+  const busyRef = useRef(false);
+
+  const setFast = (value: boolean) => {
+    setFastState(value);
+    try {
+      localStorage.setItem(FAST_KEY, value ? "1" : "0");
+    } catch {
+      /* ignore */
+    }
+  };
+
+  useEffect(() => {
+    if (!error) return;
+    const timer = setTimeout(() => setError(null), 4000);
+    return () => clearTimeout(timer);
+  }, [error]);
+
+  const animate = useCallback(
+    async (before: GameState, effects: Effect[]) => {
+      const positions = before.players.map((player) => player.position);
+      for (const effect of effects) {
+        if (effect.t === "dice") {
+          setView((v) => ({ ...v, rolling: true, dice: effect.dice }));
+          await sleep(600);
+          setView((v) => ({ ...v, rolling: false }));
+        } else if (effect.t === "move") {
+          if (effect.jump) {
+            positions[effect.player] = effect.to;
+            setView((v) => ({ ...v, positions: [...positions] }));
+            await sleep(250);
+            continue;
+          }
+          let at = effect.from;
+          while (at !== effect.to) {
+            at = (at + effect.direction + 40) % 40;
+            positions[effect.player] = at;
+            setView((v) => ({ ...v, positions: [...positions] }));
+            await sleep(110);
+          }
+          await sleep(120);
+        }
+      }
+    },
+    [],
+  );
+
+  const dispatch = useCallback(
+    async (action: Action) => {
+      const current = stateRef.current;
+      if (!current || busyRef.current) return;
+      let next: GameState;
+      try {
+        next = apply(current, action, randomRng);
+      } catch (caught) {
+        if (caught instanceof GameError) {
+          setError(caught.message);
+          return;
+        }
+        throw caught;
+      }
+      writeSave(next);
+      const cardEffect = [...next.effects].reverse().find((effect) => effect.t === "card");
+      const dice = [...next.effects].reverse().find((effect) => effect.t === "dice");
+      if (!fast && next.effects.some((effect) => effect.t === "dice" || effect.t === "move")) {
+        busyRef.current = true;
+        setBusy(true);
+        await animate(current, next.effects);
+        busyRef.current = false;
+        setBusy(false);
+      } else if (dice && dice.t === "dice") {
+        setView((v) => ({ ...v, dice: dice.dice }));
+      }
+      setView((v) => ({ ...v, positions: null, rolling: false }));
+      setState(next);
+      if (cardEffect && cardEffect.t === "card") setCard({ id: cardEffect.card, player: cardEffect.player });
+    },
+    [animate, fast],
+  );
+
+  const start = useCallback((seats: Seat[]) => {
+    try {
+      const game = newGame(seats, randomRng);
+      writeSave(game);
+      setView({ positions: null, dice: null, rolling: false });
+      setState(game);
+    } catch (caught) {
+      if (caught instanceof GameError) setError(caught.message);
+      else throw caught;
+    }
+  }, []);
+
+  const resume = useCallback((game: GameState) => {
+    writeSave(game);
+    setView({ positions: null, dice: game.lastDice, rolling: false });
+    setState(game);
+  }, []);
+
+  const quit = useCallback(() => {
+    setState(null);
+    setCard(null);
+  }, []);
+
+  const forget = useCallback(() => {
+    writeSave(null);
+    setState(null);
+    setCard(null);
+  }, []);
+
+  return { state, view, busy, error, setError, card, closeCard: () => setCard(null), fast, setFast, dispatch, start, resume, quit, forget };
+}
+
+export type GameApi = ReturnType<typeof useGame>;
