@@ -1,3 +1,4 @@
+import { IconWhistle } from "./icons";
 import { useRef, useState } from "react";
 import { CONFIG, PAWN_COLOURS } from "../engine/data";
 import type { Seat } from "../engine/game";
@@ -40,45 +41,44 @@ export function Setup({
       if (state.version !== 2 || !Array.isArray(state.players) || !Array.isArray(state.holdings)) throw new Error();
       onResume(state);
     } catch {
-      setImportError("Ce fichier n'est pas une partie FootPoloy.");
+      setImportError("Ce fichier n'est pas une partie de Mercato.");
     }
   };
 
   return (
-    <div className="grass min-h-full">
+    <div className="album min-h-full">
       <div className="mx-auto flex min-h-full max-w-3xl flex-col justify-center px-5 py-10">
         <div className="text-center">
-          <p className="display text-lg uppercase tracking-[0.35em] text-mist">Le jeu des présidents de club</p>
-          <h1 className="logo text-[clamp(4rem,12vw,8rem)] leading-none">FOOTPOLOY</h1>
-          <p className="mx-auto mt-3 max-w-xl text-mist">
+          <h1 className="logo-sticker text-[clamp(4.5rem,13vw,8.5rem)]">MERCATO</h1>
+          <p className="mx-auto mt-7 max-w-xl text-[17px] text-ink-2">
             De 2 à 6 présidents sur le même écran. Achetez des clubs des huit grands championnats, construisez des centres d'entraînement, prêtez, vendez
             des parts… et ne finissez pas relégué.
           </p>
         </div>
 
         {save && save.phase.t !== "over" && (
-          <div className="mt-8 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-gold/40 bg-gold/10 p-4">
+          <div className="mt-8 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-stamp/40 bg-sheet p-4">
             <div>
-              <p className="font-semibold text-gold">Une partie est en cours</p>
-              <p className="text-sm text-mist">
+              <p className="font-semibold text-stamp">Une partie est en cours</p>
+              <p className="text-sm text-ink-2">
                 {save.players.map((player) => player.name).join(", ")} · tour {save.turn}
               </p>
             </div>
-            <button type="button" className="btn btn-gold" onClick={() => onResume(save)}>
+            <button type="button" className="btn btn-stamp" onClick={() => onResume(save)}>
               Reprendre la partie
             </button>
           </div>
         )}
 
-        <section className="mt-8 rounded-2xl border border-edge bg-panel/90 p-5 shadow-2xl backdrop-blur">
+        <section className="mt-8 rounded-2xl border border-edge bg-sheet p-5 shadow-[0_20px_50px_rgb(18_26_38_/_0.18)]">
           <div className="mb-4 flex items-center justify-between">
             <h2 className="display text-2xl font-semibold uppercase">Nouvelle partie</h2>
-            <span className="text-sm text-mist">{seats.length} joueurs</span>
+            <span className="text-sm text-ink-2">{seats.length} joueurs</span>
           </div>
           <ol className="space-y-3">
             {seats.map((seat, index) => (
-              <li key={index} className="flex flex-wrap items-center gap-3 rounded-xl bg-white/5 p-3">
-                <span className="display w-6 text-xl text-mist">{index + 1}</span>
+              <li key={index} className="flex flex-wrap items-center gap-3 rounded-xl bg-ink/5 p-3">
+                <span className="display w-6 text-xl text-ink-2">{index + 1}</span>
                 <input
                   className="field min-w-40 flex-1"
                   placeholder={DEFAULT_NAMES[index]}
@@ -101,14 +101,14 @@ export function Setup({
                         title={taken ? `${colour.label} (déjà pris)` : colour.label}
                         disabled={taken}
                         onClick={() => update(index, { colour: colour.hex })}
-                        className={`h-7 w-7 rounded-full border-2 transition ${selected ? "scale-110 border-gold ring-2 ring-gold/50" : "border-white/40"}`}
+                        className={`h-7 w-7 rounded-full border-2 transition ${selected ? "scale-110 border-stamp ring-2 ring-stamp/50" : "border-ink/20"}`}
                         style={{ background: colour.hex }}
                       />
                     );
                   })}
                 </div>
                 {seats.length > CONFIG.minPlayers && (
-                  <button type="button" className="text-mist hover:text-loss" aria-label="Retirer ce joueur" onClick={() => setSeats(seats.filter((_, i) => i !== index))}>
+                  <button type="button" className="text-ink-2 hover:text-loss" aria-label="Retirer ce joueur" onClick={() => setSeats(seats.filter((_, i) => i !== index))}>
                     ✕
                   </button>
                 )}
@@ -121,22 +121,22 @@ export function Setup({
             </button>
             <button
               type="button"
-              className="btn btn-gold px-6 py-3 text-base"
+              className="btn btn-stamp px-6 py-3 text-base"
               disabled={duplicate}
               onClick={() => onStart(seats.map((seat, index) => ({ ...seat, name: names[index] })))}
             >
-              ⚽ Coup d'envoi
+              <IconWhistle className="h-5 w-5" /> Coup d'envoi
             </button>
           </div>
           {duplicate && <p className="mt-3 text-sm text-loss">Deux joueurs ont le même nom.</p>}
           {error && <p className="mt-3 text-sm text-loss">{error}</p>}
-          <p className="mt-4 text-xs text-dim">
+          <p className="mt-4 text-xs text-ink-3">
             Chaque joueur lance les dés : le plus haut total commence. Chacun reçoit {CONFIG.startingCash} M€.
           </p>
         </section>
 
-        <div className="mt-4 text-center text-sm text-mist">
-          <button type="button" className="underline decoration-dotted hover:text-chalk" onClick={() => fileRef.current?.click()}>
+        <div className="mt-4 text-center text-sm text-ink-2">
+          <button type="button" className="underline decoration-dotted hover:text-ink" onClick={() => fileRef.current?.click()}>
             Importer une partie (fichier JSON)
           </button>
           <input

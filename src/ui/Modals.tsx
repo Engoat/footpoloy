@@ -1,3 +1,4 @@
+import { IconTrophy } from "./icons";
 import { useMemo, useState } from "react";
 import { BOARD, CARD_BY_ID, CONFIG, GROUPS, isProperty } from "../engine/data";
 import { money } from "../engine/game";
@@ -40,12 +41,12 @@ export function SpaceSheet({ state, space, onClose }: { state: GameState; space:
       }
       onClose={onClose}
     >
-      {band && <p className="-mt-1 mb-3 text-sm text-mist">{band.league} · {band.colour}</p>}
+      {band && <p className="-mt-1 mb-3 text-sm text-ink-2">{band.league} · {band.colour}</p>}
       {s.kind === "club" && (
         <table className="w-full text-sm">
           <tbody>
             {["Loyer nu", "1 Centre d'entraînement", "2 Centres", "3 Centres", "4 Centres", "Stade nouvelle génération"].map((label, level) => (
-              <tr key={label} className={`border-b border-edge ${holding.level === level && holding.owner !== null ? "font-bold text-gold" : ""}`}>
+              <tr key={label} className={`border-b border-edge ${holding.level === level && holding.owner !== null ? "font-bold text-stamp" : ""}`}>
                 <td className="py-1.5">{label}</td>
                 <td className="py-1.5 text-right">{money(s.rents[level])}</td>
               </tr>
@@ -53,7 +54,7 @@ export function SpaceSheet({ state, space, onClose }: { state: GameState; space:
           </tbody>
         </table>
       )}
-      {s.kind === "club" && <p className="mt-2 text-xs text-mist">Loyer nu doublé quand un président possède tout le championnat sans hypothèque.</p>}
+      {s.kind === "club" && <p className="mt-2 text-xs text-ink-2">Loyer nu doublé quand un président possède tout le championnat sans hypothèque.</p>}
       {s.kind === "stadium" && (
         <ul className="space-y-1 text-sm">
           {[1, 2, 3, 4].map((n) => (
@@ -83,7 +84,7 @@ export function SpaceSheet({ state, space, onClose }: { state: GameState; space:
         </dl>
       )}
       {Object.keys(holding.shares).length > 0 && (
-        <div className="mt-4 rounded-xl bg-white/5 p-3 text-sm">
+        <div className="mt-4 rounded-xl bg-ink/5 p-3 text-sm">
           <p className="mb-1 font-semibold">Parts {STATUS_LABEL[sharesStatus(state, space)]}</p>
           {Object.entries(holding.shares).map(([id, pct]) => (
             <p key={id} className="flex justify-between">
@@ -99,8 +100,8 @@ export function SpaceSheet({ state, space, onClose }: { state: GameState; space:
 
 function Fact({ label, value }: { label: string; value: React.ReactNode }) {
   return (
-    <div className="rounded-lg bg-white/5 px-3 py-2">
-      <dt className="text-xs uppercase tracking-wide text-mist">{label}</dt>
+    <div className="rounded-lg bg-ink/5 px-3 py-2">
+      <dt className="text-xs uppercase tracking-wide text-ink-2">{label}</dt>
       <dd className="font-semibold">{value}</dd>
     </div>
   );
@@ -113,12 +114,12 @@ export function ManageModal({ state, who, dispatch, onClose }: { state: GameStat
   const debt = state.phase.t === "debt";
   return (
     <Modal title="Mes propriétés" onClose={onClose} wide>
-      <p className="mb-4 text-sm text-mist">
-        Stock de la banque : <b className="text-chalk">{state.stock.centres}</b> Centres d'entraînement, <b className="text-chalk">{state.stock.stadiums}</b> Stades
+      <p className="mb-4 text-sm text-ink-2">
+        Stock de la banque : <b className="text-ink">{state.stock.centres}</b> Centres d'entraînement, <b className="text-ink">{state.stock.stadiums}</b> Stades
         nouvelle génération. Revente à 50 % du coût.
-        {debt && <span className="text-gold"> En mode dette, on peut vendre et hypothéquer, pas construire.</span>}
+        {debt && <span className="text-stamp"> En mode dette, on peut vendre et hypothéquer, pas construire.</span>}
       </p>
-      {spaces.length === 0 && <p className="text-mist">Aucune propriété pour l'instant.</p>}
+      {spaces.length === 0 && <p className="text-ink-2">Aucune propriété pour l'instant.</p>}
       <div className="space-y-4">
         {groupSpaces(spaces).map((group) => (
           <section key={group.label} className="rounded-xl border border-edge bg-white/[0.03]">
@@ -139,7 +140,7 @@ export function ManageModal({ state, who, dispatch, onClose }: { state: GameStat
                   <li key={space} className="flex flex-wrap items-center gap-2 border-b border-edge/60 px-4 py-2.5 last:border-0">
                     <span className="min-w-36 flex-1 font-medium">
                       {s.name}
-                      <span className="ml-2 text-xs text-mist">
+                      <span className="ml-2 text-xs text-ink-2">
                         {holding.mortgaged ? "hypothéqué" : isClub ? (holding.level === 5 ? "Stade NG" : `${holding.level} Centre${holding.level > 1 ? "s" : ""}`) : ""}
                       </span>
                     </span>
@@ -175,7 +176,7 @@ export function ManageModal({ state, who, dispatch, onClose }: { state: GameStat
           </section>
         ))}
       </div>
-      <p className="mt-4 text-xs text-dim">Survole un bouton grisé pour savoir pourquoi l'action n'est pas possible.</p>
+      <p className="mt-4 text-xs text-ink-3">Survole un bouton grisé pour savoir pourquoi l'action n'est pas possible.</p>
     </Modal>
   );
 }
@@ -194,15 +195,15 @@ function AssetsPicker({ state, who, assets, onChange }: { state: GameState; who:
     <div className="space-y-3">
       <NumberField label={`Argent (sur ${money(player.cash)})`} value={assets.cash} max={player.cash} suffix="M€" onChange={(cash) => onChange({ ...assets, cash: Math.min(cash, player.cash) })} />
       <div>
-        <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-mist">Propriétés</p>
-        {spaces.length === 0 && <p className="text-sm text-dim">Aucune.</p>}
+        <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-ink-2">Propriétés</p>
+        {spaces.length === 0 && <p className="text-sm text-ink-3">Aucune.</p>}
         <ul className="space-y-1">
           {spaces.map((space) => {
             const free = freeOfBuildings(state, space);
             return (
               <li key={space}>
                 <label className={`flex items-center gap-2 text-sm ${free ? "" : "opacity-40"}`} title={free ? undefined : "Son championnat a des constructions"}>
-                  <input type="checkbox" disabled={!free} checked={assets.spaces.includes(space)} onChange={() => toggle(space)} className="accent-[#f2c14e]" />
+                  <input type="checkbox" disabled={!free} checked={assets.spaces.includes(space)} onChange={() => toggle(space)} className="accent-[#d7263d]" />
                   <SpaceTag space={space} />
                   {state.holdings[space].mortgaged && <span className="text-xs text-loss">hyp. (+{transferFee(space)} à payer)</span>}
                 </label>
@@ -215,7 +216,7 @@ function AssetsPicker({ state, who, assets, onChange }: { state: GameState; who:
         <label className="flex items-center gap-2 text-sm">
           <input
             type="checkbox"
-            className="accent-[#f2c14e]"
+            className="accent-[#d7263d]"
             checked={assets.keepCards.length > 0}
             onChange={(event) => onChange({ ...assets, keepCards: event.target.checked ? [player.keepCards[0]] : [] })}
           />
@@ -224,7 +225,7 @@ function AssetsPicker({ state, who, assets, onChange }: { state: GameState; who:
       )}
       {held.length > 0 && (
         <div>
-          <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-mist">Parts détenues</p>
+          <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-ink-2">Parts détenues</p>
           {held.map(({ space, pct }) => {
             const chosen = assets.shares.find((share) => share.space === space)?.pct ?? 0;
             return (
@@ -243,7 +244,7 @@ function AssetsPicker({ state, who, assets, onChange }: { state: GameState; who:
                     onChange({ ...assets, shares: value ? [...others, { space, pct: value }] : others });
                   }}
                 />
-                <span className="text-xs text-mist">/ {pct} %</span>
+                <span className="text-xs text-ink-2">/ {pct} %</span>
               </div>
             );
           })}
@@ -260,7 +261,7 @@ function otherPlayers(state: GameState, who: PlayerId) {
 function PartnerSelect({ state, who, value, onChange, label = "Avec" }: { state: GameState; who: PlayerId; value: PlayerId; onChange: (id: PlayerId) => void; label?: string }) {
   return (
     <label className="block">
-      <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-mist">{label}</span>
+      <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-ink-2">{label}</span>
       <select className="field" value={value} onChange={(event) => onChange(Number(event.target.value))}>
         {otherPlayers(state, who).map((id) => (
           <option key={id} value={id}>
@@ -303,7 +304,7 @@ export function TradeModal({ state, who, dispatch, onClose }: { state: GameState
           <AssetsPicker key={partner} state={state} who={partner} assets={get} onChange={setGet} />
         </section>
       </div>
-      <p className="mt-3 text-xs text-dim">
+      <p className="mt-3 text-xs text-ink-3">
         Un club change de mains sans ses parts : elles disparaissent. Recevoir une propriété hypothéquée coûte tout de suite 10 % de son hypothèque.
       </p>
       <div className="mt-4 flex justify-end gap-2">
@@ -312,7 +313,7 @@ export function TradeModal({ state, who, dispatch, onClose }: { state: GameState
         </button>
         <button
           type="button"
-          className="btn btn-gold"
+          className="btn btn-stamp"
           onClick={() => {
             dispatch({ t: "propose", offer: { t: "trade", from: who, to: partner, give, get } });
             onClose();
@@ -342,14 +343,14 @@ export function LoanModal({ state, who, dispatch, onClose }: { state: GameState;
   return (
     <Modal title="Prêts entre présidents" onClose={onClose}>
       <div className="space-y-3">
-        <div className="grid grid-cols-2 gap-2 rounded-xl bg-white/5 p-1">
+        <div className="grid grid-cols-2 gap-2 rounded-xl bg-ink/5 p-1">
           {[false, true].map((value) => (
             <button
               key={String(value)}
               type="button"
               disabled={debt && !value}
               onClick={() => setBorrowing(value)}
-              className={`rounded-lg py-2 text-sm font-semibold ${borrowing === value ? "bg-gold text-night" : "text-mist"}`}
+              className={`rounded-lg py-2 text-sm font-semibold ${borrowing === value ? "bg-stamp text-white" : "text-ink-2"}`}
             >
               {value ? "J'emprunte" : "Je prête"}
             </button>
@@ -361,10 +362,10 @@ export function LoanModal({ state, who, dispatch, onClose }: { state: GameState;
           <NumberField label="Taux" value={rate} max={100} suffix="%" onChange={(value) => setRate(Math.min(100, value))} />
           <NumberField label="Durée" value={turns} min={1} max={20} suffix="tours" onChange={(value) => setTurns(Math.min(20, Math.max(1, value)))} />
         </div>
-        <div className="rounded-xl border border-gold/30 bg-gold/10 p-3 text-sm">
-          <b>{state.players[borrower].name}</b> reçoit {money(amount)} tout de suite et rembourse <b className="text-gold">{money(due)}</b> au début de son{" "}
+        <div className="rounded-xl border border-stamp/30 bg-stamp/10 p-3 text-sm">
+          <b>{state.players[borrower].name}</b> reçoit {money(amount)} tout de suite et rembourse <b className="text-stamp">{money(due)}</b> au début de son{" "}
           {turns === 1 ? "prochain tour" : `${turns + 1}e tour`} (le décompte baisse à la fin de chacun de ses tours).
-          <p className="mt-1 text-xs text-mist">
+          <p className="mt-1 text-xs text-ink-2">
             Le prêteur prend tout le risque : si l'emprunteur fait faillite, le prêt est annulé. {state.players[lender].name} a {money(state.players[lender].cash)}.
           </p>
         </div>
@@ -374,7 +375,7 @@ export function LoanModal({ state, who, dispatch, onClose }: { state: GameState;
           </button>
           <button
             type="button"
-            className="btn btn-gold"
+            className="btn btn-stamp"
             onClick={() => {
               dispatch({ t: "propose", offer: { t: "loan", from: who, to: partner, lender, borrower, amount, rate, turns } });
               onClose();
@@ -412,7 +413,7 @@ function LoanRow({ state, who, loanId, dispatch, onDone }: { state: GameState; w
       <p>
         N° {loan.id} · {iBorrow ? "je dois" : "on me doit"} <b>{money(loan.due)}</b> {iBorrow ? "à" : "de la part de"} <PlayerChip state={state} id={other} />
       </p>
-      <p className="text-xs text-mist">
+      <p className="text-xs text-ink-2">
         Prêté : {money(loan.principal)} à {loan.rate} % · {loan.turnsLeft <= 0 ? "échu" : `${loan.turnsLeft} tour(s) restant(s)`}
       </p>
       <div className="mt-2 flex flex-wrap gap-2">
@@ -443,7 +444,7 @@ function LoanRow({ state, who, loanId, dispatch, onDone }: { state: GameState; w
           <NumberField label="Je paie" value={amount} max={loan.due - 1} suffix="M€" onChange={(value) => setAmount(Math.min(loan.due - 1, value))} />
           <button
             type="button"
-            className="btn btn-gold"
+            className="btn btn-stamp"
             onClick={() => {
               dispatch({ t: "propose", offer: { t: "repay", from: who, to: other, loanId: loan.id, amount } });
               onDone();
@@ -459,7 +460,7 @@ function LoanRow({ state, who, loanId, dispatch, onDone }: { state: GameState; w
           <NumberField label="Tours restants" value={turnsLeft} min={1} max={20} onChange={(value) => setTurnsLeft(Math.min(20, Math.max(1, value)))} />
           <button
             type="button"
-            className="btn btn-gold"
+            className="btn btn-stamp"
             onClick={() => {
               dispatch({ t: "propose", offer: { t: "renegotiate", from: who, to: other, loanId: loan.id, due: amount, turnsLeft } });
               onDone();
@@ -494,7 +495,7 @@ export function SharesModal({ state, who, dispatch, onClose }: { state: GameStat
   if (space === null || holding === null || owner === null)
     return (
       <Modal title="Parts de clubs" onClose={onClose}>
-        <p className="text-mist">Aucun club n'a encore de propriétaire.</p>
+        <p className="text-ink-2">Aucun club n'a encore de propriétaire.</p>
       </Modal>
     );
 
@@ -510,13 +511,13 @@ export function SharesModal({ state, who, dispatch, onClose }: { state: GameStat
 
   return (
     <Modal title="Parts de clubs" onClose={onClose}>
-      <p className="mb-4 text-sm text-mist">
+      <p className="mb-4 text-sm text-ink-2">
         Acheter des parts d'un club, c'est toucher une partie de ses loyers dès qu'il a au moins une construction. Les actionnaires ne dépassent jamais 49 % à eux
         tous.
       </p>
       <div className="space-y-3">
         <label className="block">
-          <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-mist">Club</span>
+          <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-ink-2">Club</span>
           <select
             className="field"
             value={space}
@@ -537,7 +538,7 @@ export function SharesModal({ state, who, dispatch, onClose }: { state: GameStat
         </label>
         <div className="grid grid-cols-2 gap-2">
           <label className="block">
-            <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-mist">Vendeur</span>
+            <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-ink-2">Vendeur</span>
             <select className="field" value={seller} onChange={(event) => setSeller(Number(event.target.value))}>
               {sellers.map((id) => (
                 <option key={id} value={id}>
@@ -547,7 +548,7 @@ export function SharesModal({ state, who, dispatch, onClose }: { state: GameStat
             </select>
           </label>
           <label className="block">
-            <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-mist">Acheteur</span>
+            <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-ink-2">Acheteur</span>
             <select className="field" value={validBuyer} onChange={(event) => setBuyer(Number(event.target.value))}>
               {buyers.map((id) => (
                 <option key={id} value={id}>
@@ -560,7 +561,7 @@ export function SharesModal({ state, who, dispatch, onClose }: { state: GameStat
           <NumberField label="Prix" value={price} suffix="M€" onChange={setPrice} />
         </div>
         {validBuyer !== owner && sample > 0 && thirdParty >= 0 && (
-          <div className="rounded-xl border border-gold/30 bg-gold/10 p-3 text-sm">
+          <div className="rounded-xl border border-stamp/30 bg-stamp/10 p-3 text-sm">
             <p className="font-semibold">Aperçu sur un loyer de {money(sample)}</p>
             <ul className="mt-1 space-y-0.5">
               {splitRent(previewState, space, thirdParty, sample).map((split) => (
@@ -570,7 +571,7 @@ export function SharesModal({ state, who, dispatch, onClose }: { state: GameStat
                 </li>
               ))}
             </ul>
-            <p className="mt-1 text-xs text-mist">Rien n'est versé tant que le club n'a aucune construction, ni pendant une hypothèque.</p>
+            <p className="mt-1 text-xs text-ink-2">Rien n'est versé tant que le club n'a aucune construction, ni pendant une hypothèque.</p>
           </div>
         )}
         {!involved && <p className="text-sm text-loss">Tu dois être le vendeur ou l'acheteur.</p>}
@@ -580,7 +581,7 @@ export function SharesModal({ state, who, dispatch, onClose }: { state: GameStat
           </button>
           <button
             type="button"
-            className="btn btn-gold"
+            className="btn btn-stamp"
             disabled={!involved || room < 1}
             onClick={() => {
               dispatch({ t: "propose", offer: { t: "shares", from: who, to: partner, seller, buyer: validBuyer, space, pct, price } });
@@ -607,13 +608,13 @@ export function CardModal({ state, card, player, onClose }: { state: GameState; 
         role="dialog"
         aria-label={`Carte ${mercato ? "Mercato" : "FIFA"}`}
       >
-        <div className="rounded-[1.25rem] bg-night/95 p-6 text-center">
+        <div className="rounded-[1.25rem] bg-page/95 p-6 text-center">
           <p className={`display text-3xl font-extrabold uppercase tracking-widest ${mercato ? "text-sky-300" : "text-amber-300"}`}>{mercato ? "Mercato" : "FIFA"}</p>
-          <p className="mt-1 text-xs text-mist">
+          <p className="mt-1 text-xs text-ink-2">
             tirée par <PlayerChip state={state} id={player} />
           </p>
           <p className="mt-6 text-lg leading-relaxed">« {c.text} »</p>
-          <button type="button" className="btn btn-gold mt-6 w-full" onClick={onClose} autoFocus>
+          <button type="button" className="btn btn-stamp mt-6 w-full" onClick={onClose} autoFocus>
             OK
           </button>
         </div>
@@ -636,12 +637,12 @@ export function Victory({ state, onNew }: { state: GameState; onNew: () => void 
   return (
     <Modal title="Fin de la partie" wide>
       <div className="text-center">
-        <p className="text-6xl">🏆</p>
-        <p className="logo mt-2 text-5xl">{state.players[winner].name}</p>
-        <p className="mt-1 text-mist">{state.phase.reason === "last" ? "dernier président en jeu" : `le plus riche après ${CONFIG.maxTurns} tours`}</p>
+        <IconTrophy className="mx-auto h-16 w-16 text-stamp" />
+        <p className="logo-sticker mt-4 text-5xl">{state.players[winner].name}</p>
+        <p className="mt-1 text-ink-2">{state.phase.reason === "last" ? "dernier président en jeu" : `le plus riche après ${CONFIG.maxTurns} tours`}</p>
       </div>
       <table className="mt-6 w-full text-sm">
-        <thead className="text-left text-xs uppercase tracking-wide text-mist">
+        <thead className="text-left text-xs uppercase tracking-wide text-ink-2">
           <tr>
             <th className="py-2">#</th>
             <th>Président</th>
@@ -666,7 +667,7 @@ export function Victory({ state, onNew }: { state: GameState; onNew: () => void 
         </tbody>
       </table>
       <div className="mt-6 text-center">
-        <button type="button" className="btn btn-gold px-6 py-3" onClick={onNew}>
+        <button type="button" className="btn btn-stamp px-6 py-3" onClick={onNew}>
           Nouvelle partie
         </button>
       </div>

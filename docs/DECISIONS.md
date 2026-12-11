@@ -1,4 +1,4 @@
-# FootPoloy — Décisions hors document
+# Mercato — Décisions hors document
 
 Cas que `PROMPT_FOOTPOLOY.md` ne tranche pas, et la décision retenue (la plus proche du jeu classique).
 

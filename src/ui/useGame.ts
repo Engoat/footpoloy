@@ -3,12 +3,14 @@ import { apply, newGame, type Seat } from "../engine/game";
 import { randomRng } from "../engine/rng";
 import { GameError, type Action, type Effect, type GameState } from "../engine/types";
 
-const SAVE_KEY = "footpoloy.partie";
-const FAST_KEY = "footpoloy.rapide";
+const SAVE_KEY = "mercato.partie";
+const FAST_KEY = "mercato.rapide";
+// The game was called FootPoloy before: a game saved under that name is picked up once.
+const OLD_SAVE_KEY = "footpoloy.partie";
 
 export function loadSave(): GameState | null {
   try {
-    const raw = localStorage.getItem(SAVE_KEY);
+    const raw = localStorage.getItem(SAVE_KEY) ?? localStorage.getItem(OLD_SAVE_KEY);
     if (!raw) return null;
     const state = JSON.parse(raw) as GameState;
     return state.version === 2 ? state : null;
@@ -21,6 +23,7 @@ function writeSave(state: GameState | null) {
   try {
     if (state) localStorage.setItem(SAVE_KEY, JSON.stringify(state));
     else localStorage.removeItem(SAVE_KEY);
+    localStorage.removeItem(OLD_SAVE_KEY);
   } catch {
     // private browsing or full storage: the game goes on without saving
   }

@@ -1,4 +1,6 @@
-# FootPoloy
+# Mercato
+
+Anciennement FootPoloy.
 
 Jeu de plateau de présidents de club de football, de 2 à 6 joueurs sur le même écran, en français.
 Achetez des clubs de huit championnats, construisez des Centres d'entraînement puis des Stades nouvelle

@@ -1,4 +1,4 @@
-# FootPoloy — Plan de tâches (version 2, TypeScript et React)
+# Mercato — Plan de tâches (version 2, TypeScript et React)
 
 Légende : `[ ]` à faire · `[x]` terminé
 

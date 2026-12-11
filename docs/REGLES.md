@@ -1,8 +1,8 @@
-# FootPoloy — Livret de règles
+# Mercato — Livret de règles
 
 ## Présentation
 
-FootPoloy est un Monopoly sur le thème du football pour 2 à 6 joueurs humains sur le même écran. Les joueurs achètent des clubs, des stades et des équipementiers, construisent des infrastructures, négocient des prêts et achètent des parts dans les propriétés des autres.
+Mercato est un jeu de plateau sur le thème du football, pour 2 à 6 joueurs sur le même écran. Les joueurs achètent des clubs, des stades et des équipementiers, construisent des infrastructures, négocient des prêts et achètent des parts dans les propriétés des autres.
 
 **Unité monétaire : M€** (ex : « 200 M€ »)
 

@@ -1,5 +1,5 @@
 // Usage : npm run build, npx vite preview --port 4178, puis node scripts/parcours-navigateur.mjs <dossier des captures>
-// Drives the built FootPoloy in headless Edge through the DevTools protocol: real clicks, screenshots, console errors.
+// Drives the built Mercato in headless Edge through the DevTools protocol: real clicks, screenshots, console errors.
 import { spawn } from "node:child_process";
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -59,7 +59,7 @@ const HELPERS = `
 window.__btn = (text, exact) => [...document.querySelectorAll("button")].find(b => !b.disabled && (exact ? b.textContent.trim() === text : b.textContent.includes(text)));
 window.__click = (text, exact) => { const b = __btn(text, exact); if (!b) return false; b.click(); return true; };
 window.__set = (el, value) => { const proto = el.tagName === "SELECT" ? HTMLSelectElement.prototype : HTMLInputElement.prototype; Object.getOwnPropertyDescriptor(proto, "value").set.call(el, String(value)); el.dispatchEvent(new Event(el.tagName === "SELECT" ? "change" : "input", { bubbles: true })); };
-window.__save = () => JSON.parse(localStorage.getItem("footpoloy.partie"));
+window.__save = () => JSON.parse(localStorage.getItem("mercato.partie"));
 `;
 const go = async () => {
   await send("Page.navigate", { url: URL });
@@ -131,7 +131,7 @@ await shot("05-apres-160-actions");
 
 // ---------------------------------------------------------------- scripted scenario on a prepared state
 const prepare = async (fn) => {
-  await evaluate(`(() => { const s = __save(); (${fn})(s); localStorage.setItem("footpoloy.partie", JSON.stringify(s)); })()`);
+  await evaluate(`(() => { const s = __save(); (${fn})(s); localStorage.setItem("mercato.partie", JSON.stringify(s)); })()`);
   await go();
   await click("Reprendre la partie");
   await sleep(400);

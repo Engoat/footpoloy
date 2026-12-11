@@ -1,5 +1,6 @@
+import { IconArrow, IconBuild, IconBurst, IconDice, IconDot, IconLoan, IconRelegation, IconShares, IconTag, IconTicket, IconTrade, IconWarning } from "./icons";
 import { useEffect, useRef, useState } from "react";
-import { BOARD, CONFIG, isProperty } from "../engine/data";
+import { BOARD, CONFIG, GROUP_SPACES, GROUPS, type GroupId, isProperty } from "../engine/data";
 import { minimumBid, money } from "../engine/game";
 import { activePlayers, actor, amountPaid, loansDueSoon, manager, netWorth, propertiesOf, sharesStatus } from "../engine/rules";
 import type { Assets, GameState, Offer, Player, PlayerId } from "../engine/types";
@@ -38,7 +39,7 @@ export function Game({ api }: { api: GameApi }) {
     const blob = new Blob([JSON.stringify(state, null, 1)], { type: "application/json" });
     const link = document.createElement("a");
     link.href = URL.createObjectURL(blob);
-    link.download = `footpoloy-tour-${state.turn}.json`;
+    link.download = `mercato-tour-${state.turn}.json`;
     link.click();
     URL.revokeObjectURL(link.href);
   };
@@ -55,30 +56,30 @@ export function Game({ api }: { api: GameApi }) {
       </main>
 
       <aside className="scroll-thin flex w-full shrink-0 flex-col gap-3 lg:w-[25rem] lg:overflow-y-auto">
-        <header className="flex items-center justify-between rounded-2xl border border-edge bg-panel px-4 py-2.5">
+        <header className="flex items-center justify-between rounded-2xl border border-edge bg-sheet px-4 py-2.5">
           <div>
-            <p className="logo text-2xl leading-none">FOOTPOLOY</p>
-            <p className="text-xs text-mist">Tour {state.turn}</p>
+            <p className="logo-small text-[28px] leading-none">MERCATO</p>
+            <p className="text-xs text-ink-2">Tour {state.turn}</p>
           </div>
           <div className="flex items-center gap-1">
-            <label className="flex cursor-pointer items-center gap-1.5 rounded-lg px-2 py-1 text-xs text-mist hover:bg-white/5" title="Coupe les animations">
-              <input type="checkbox" className="accent-[#f2c14e]" checked={api.fast} onChange={(event) => api.setFast(event.target.checked)} />
+            <label className="flex cursor-pointer items-center gap-1.5 rounded-lg px-2 py-1 text-xs text-ink-2 hover:bg-ink/5" title="Coupe les animations">
+              <input type="checkbox" className="accent-[#d7263d]" checked={api.fast} onChange={(event) => api.setFast(event.target.checked)} />
               Vitesse rapide
             </label>
-            <button type="button" className="rounded-lg px-2 py-1 text-xs text-mist hover:bg-white/5 hover:text-chalk" onClick={exportGame} title="Exporter la partie en JSON">
+            <button type="button" className="rounded-lg px-2 py-1 text-xs text-ink-2 hover:bg-ink/5 hover:text-ink" onClick={exportGame} title="Exporter la partie en JSON">
               Exporter
             </button>
-            <button type="button" className="rounded-lg px-2 py-1 text-xs text-mist hover:bg-white/5 hover:text-chalk" onClick={() => setConfirmQuit(true)}>
+            <button type="button" className="rounded-lg px-2 py-1 text-xs text-ink-2 hover:bg-ink/5 hover:text-ink" onClick={() => setConfirmQuit(true)}>
               Menu
             </button>
           </div>
         </header>
 
         {confirmQuit && (
-          <div className="rounded-2xl border border-edge bg-panel p-4 text-sm">
+          <div className="rounded-2xl border border-edge bg-sheet p-4 text-sm">
             <p>La partie est sauvegardée : tu pourras la reprendre depuis l'accueil.</p>
             <div className="mt-3 flex gap-2">
-              <button type="button" className="btn btn-gold" onClick={api.quit}>
+              <button type="button" className="btn btn-stamp" onClick={api.quit}>
                 Retour à l'accueil
               </button>
               <button type="button" className="btn btn-ghost" onClick={() => setConfirmQuit(false)}>
@@ -96,7 +97,7 @@ export function Game({ api }: { api: GameApi }) {
       </aside>
 
       {api.error && (
-        <div role="alert" className="fixed bottom-5 left-1/2 z-[60] -translate-x-1/2 rounded-xl border border-loss/50 bg-[#3a0d0d] px-5 py-3 text-sm shadow-2xl">
+        <div role="alert" className="fixed bottom-5 left-1/2 z-[60] -translate-x-1/2 rounded-xl border border-loss/50 bg-sheet px-5 py-3 text-sm text-loss shadow-2xl">
           {api.error}
         </div>
       )}
@@ -114,37 +115,68 @@ export function Game({ api }: { api: GameApi }) {
 // ----------------------------------------------------------------------------- centre of the board
 
 function Centre({ state, api }: { state: GameState; api: GameApi }) {
-  const deck = (label: string, className: string) => (
-    <div className={`grid h-[11cqw] w-[8cqw] place-items-center rounded-[1cqw] border-[0.3cqw] border-white/70 shadow-xl ${className}`}>
-      <span className="display rotate-[-12deg] text-[1.7cqw] font-extrabold uppercase text-night">{label}</span>
+  const packet = (label: string, colour: string, turn: string) => (
+    <div className={`packet-shadow ${turn}`}>
+      <div className="packet" style={{ background: colour }}>
+        <span className="relative text-center">
+          <span className="display block text-[2.1cqw] font-black uppercase leading-none">{label}</span>
+          <span className="mt-[0.6cqw] block text-[0.85cqw] font-semibold uppercase tracking-[0.2em] text-white/80">cartes</span>
+        </span>
+      </div>
     </div>
   );
   return (
     <div className="relative z-10 flex h-full flex-col items-center justify-center gap-[2.4cqw]">
       <div className="text-center">
-        <p className="logo text-[8.5cqw] leading-none">FOOTPOLOY</p>
-        <p className="display text-[1.5cqw] uppercase tracking-[0.4em] text-mist">nuit de championnat</p>
+        <p className="logo-sticker text-[8cqw]">MERCATO</p>
+        <p className="mt-[1.4cqw] text-[1.25cqw] font-semibold text-ink-2">L'album des présidents de club</p>
       </div>
       <div className="flex items-center gap-[4cqw]">
-        {deck("Mercato", "bg-gradient-to-br from-sky-200 to-sky-500 -rotate-6")}
+        {packet("Mercato", "#14213d", "-rotate-6")}
         <div className="flex flex-col items-center gap-[1cqw]">
           <Dice dice={api.view.dice} rolling={api.view.rolling} />
-          {state.lastDice && !api.view.rolling && <span className="text-[1.4cqw] text-mist">{state.lastDice[0] + state.lastDice[1]}</span>}
+          {state.lastDice && !api.view.rolling && <span className="text-[1.4cqw] text-ink-2">{state.lastDice[0] + state.lastDice[1]}</span>}
         </div>
-        {deck("FIFA", "bg-gradient-to-br from-amber-100 to-amber-400 rotate-6")}
+        {packet("FIFA", "#d7263d", "rotate-6")}
       </div>
-      <div className="rounded-[1.2cqw] border border-gold/40 bg-night/70 px-[2.4cqw] py-[1cqw] text-center backdrop-blur">
-        <p className="text-[1.2cqw] uppercase tracking-widest text-mist">Cagnotte de la Trêve</p>
-        <p className="display text-[3.6cqw] font-extrabold leading-none text-gold">{money(state.pot)}</p>
+      <div className="rounded-[1.2cqw] border border-edge bg-sheet px-[2.4cqw] py-[1cqw] text-center shadow-[0_0.6cqw_1.4cqw_rgb(18_26_38_/_0.15)]">
+        <p className="text-[1.2cqw] uppercase tracking-widest text-ink-2">Cagnotte de la Trêve</p>
+        <p className="display text-[3.6cqw] font-black leading-none text-cover">{money(state.pot)}</p>
       </div>
+      <Collection state={state} />
     </div>
+  );
+}
+
+/** How far the album is filled, league by league: stickers stuck over stickers to collect. */
+function Collection({ state }: { state: GameState }) {
+  return (
+    <ul className="flex max-w-[60cqw] flex-wrap justify-center gap-[0.7cqw]" aria-label="Clubs achetés par championnat">
+      {(Object.keys(GROUPS) as GroupId[]).map((id) => {
+        const spaces = GROUP_SPACES[id];
+        const stuck = spaces.filter((space) => state.holdings[space].owner !== null).length;
+        return (
+          <li
+            key={id}
+            className="flex items-center gap-[0.5cqw] rounded-full bg-sheet px-[0.9cqw] py-[0.3cqw] text-[1cqw] font-semibold shadow-sm"
+            title={`${GROUPS[id].league} : ${stuck} club(s) acheté(s) sur ${spaces.length}`}
+          >
+            <span className="h-[1cqw] w-[1cqw] rounded-full" style={{ background: GROUPS[id].hex }} />
+            {GROUPS[id].league}
+            <span className="tabular-nums text-ink-3">
+              {stuck}/{spaces.length}
+            </span>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 
 // ----------------------------------------------------------------------------- actions
 
 function Box({ children, accent = false }: { children: React.ReactNode; accent?: boolean }) {
-  return <section className={`rounded-2xl border p-4 ${accent ? "border-gold/50 bg-gradient-to-b from-panel-2 to-panel shadow-[0_0_30px_rgb(242_193_78_/_0.08)]" : "border-edge bg-panel"}`}>{children}</section>;
+  return <section className={`rounded-2xl border p-4 ${accent ? "border-stamp/50 bg-gradient-to-b from-sheet-2 to-sheet shadow-[0_8px_24px_rgb(215_38_61_/_0.12)]" : "border-edge bg-sheet"}`}>{children}</section>;
 }
 
 function ActionPanel({ state, api, onOpen }: { state: GameState; api: GameApi; onOpen: (panel: Panel) => void }) {
@@ -172,22 +204,22 @@ function ActionPanel({ state, api, onOpen }: { state: GameState; api: GameApi; o
         <p className="mt-1 text-lg">
           <Chip colour={debtor.colour} name={debtor.name} /> doit <b>{money(total)}</b>
         </p>
-        <p className="text-sm text-mist">({owed.reason})</p>
+        <p className="text-sm text-ink-2">({owed.reason})</p>
         <div className="mt-3 grid grid-cols-2 gap-2 text-center text-sm">
-          <div className="rounded-lg bg-white/5 p-2">
-            <p className="text-xs text-mist">Liquide</p>
+          <div className="rounded-lg bg-ink/5 p-2">
+            <p className="text-xs text-ink-2">Liquide</p>
             <p className="font-bold">{money(debtor.cash)}</p>
           </div>
           <div className="rounded-lg bg-loss/10 p-2">
-            <p className="text-xs text-mist">Il manque</p>
+            <p className="text-xs text-ink-2">Il manque</p>
             <p className="font-bold text-loss">{money(total - debtor.cash)}</p>
           </div>
         </div>
-        <p className="mt-3 text-sm text-mist">
+        <p className="mt-3 text-sm text-ink-2">
           Revends des constructions, hypothèque, vends des parts ou emprunte. La dette se paie toute seule dès que le liquide suffit.
         </p>
         <div className="mt-3 flex flex-wrap gap-2">
-          <button type="button" className="btn btn-gold" onClick={() => onOpen("manage")}>
+          <button type="button" className="btn btn-stamp" onClick={() => onOpen("manage")}>
             Mes propriétés
           </button>
           <button type="button" className="btn btn-ghost" onClick={() => onOpen("loan")}>
@@ -204,15 +236,15 @@ function ActionPanel({ state, api, onOpen }: { state: GameState; api: GameApi; o
     if (!isProperty(space)) return null;
     return (
       <Box accent>
-        <p className="text-xs font-semibold uppercase tracking-widest text-gold">À vendre</p>
+        <p className="text-xs font-semibold uppercase tracking-widest text-stamp">À vendre</p>
         <p className="display mt-1 text-3xl font-semibold uppercase">
           <SpaceTag space={phase.space} />
         </p>
-        <p className="text-sm text-mist">
+        <p className="text-sm text-ink-2">
           {me.name} a {money(me.cash)}. S'il refuse, tout le monde peut enchérir, lui compris.
         </p>
         <div className="mt-3 flex gap-2">
-          <button type="button" className="btn btn-gold flex-1" disabled={busy || me.cash < space.price} onClick={() => dispatch({ t: "buy" })}>
+          <button type="button" className="btn btn-stamp flex-1" disabled={busy || me.cash < space.price} onClick={() => dispatch({ t: "buy" })}>
             Acheter {money(space.price)}
           </button>
           <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => dispatch({ t: "decline" })}>
@@ -227,7 +259,7 @@ function ActionPanel({ state, api, onOpen }: { state: GameState; api: GameApi; o
   return (
     <Box accent>
       <div className="flex items-center justify-between">
-        <p className="text-xs font-semibold uppercase tracking-widest text-gold">À toi de jouer</p>
+        <p className="text-xs font-semibold uppercase tracking-widest text-stamp">À toi de jouer</p>
         {me.inJail && <span className="rounded-full bg-loss/20 px-2 py-0.5 text-xs font-semibold text-loss">Relégué · tour {me.jailTurns + 1}/3</span>}
       </div>
       <p className="mt-1 text-2xl">
@@ -235,13 +267,13 @@ function ActionPanel({ state, api, onOpen }: { state: GameState; api: GameApi; o
       </p>
       {loansSoon.length > 0 && phase.t === "end" && (
         <p className="mt-2 rounded-lg bg-loss/15 px-3 py-2 text-sm text-loss">
-          ⚠ Échéance au prochain tour : {money(loansSoon.reduce((sum, loan) => sum + loan.due, 0))} à rembourser.
+          <IconWarning className="mr-1 inline h-4 w-4 align-[-3px]" />Échéance au prochain tour : {money(loansSoon.reduce((sum, loan) => sum + loan.due, 0))} à rembourser.
         </p>
       )}
       {phase.t === "roll" && (
         <div className="mt-3 space-y-2">
-          <button type="button" className="btn btn-gold w-full py-3 text-base" disabled={busy} onClick={() => dispatch({ t: "roll" })}>
-            🎲 {state.rollAgain || state.doubles > 0 ? "Double ! Relancer" : "Lancer les dés"} <kbd className="ml-1 rounded bg-black/15 px-1.5 text-xs">Espace</kbd>
+          <button type="button" className="btn btn-stamp w-full py-3 text-base" disabled={busy} onClick={() => dispatch({ t: "roll" })}>
+            <IconDice className="h-5 w-5" /> {state.rollAgain || state.doubles > 0 ? "Double ! Relancer" : "Lancer les dés"} <kbd className="ml-1 rounded bg-white/20 px-1.5 text-xs">Espace</kbd>
           </button>
           {me.inJail && (
             <div className="flex gap-2">
@@ -253,12 +285,12 @@ function ActionPanel({ state, api, onOpen }: { state: GameState; api: GameApi; o
               </button>
             </div>
           )}
-          {me.inJail && <p className="text-xs text-mist">Un double te libère (sans rejouer). Au 3e tour sans double, tu paies {CONFIG.jailFine} M€ et tu avances.</p>}
+          {me.inJail && <p className="text-xs text-ink-2">Un double te libère (sans rejouer). Au 3e tour sans double, tu paies {CONFIG.jailFine} M€ et tu avances.</p>}
         </div>
       )}
       {phase.t === "end" && (
-        <button type="button" className="btn btn-gold mt-3 w-full py-3 text-base" disabled={busy} onClick={() => dispatch({ t: "endTurn" })}>
-          Fin de tour <kbd className="ml-1 rounded bg-black/15 px-1.5 text-xs">Entrée</kbd>
+        <button type="button" className="btn btn-stamp mt-3 w-full py-3 text-base" disabled={busy} onClick={() => dispatch({ t: "endTurn" })}>
+          Fin de tour <kbd className="ml-1 rounded bg-white/20 px-1.5 text-xs">Entrée</kbd>
         </button>
       )}
     </Box>
@@ -296,21 +328,21 @@ function AuctionBox({ state, dispatch }: { state: GameState; dispatch: (action: 
   const space = BOARD[phase.space];
   return (
     <Box accent>
-      <p className="text-xs font-semibold uppercase tracking-widest text-gold">Enchères{phase.queue.length ? ` · encore ${phase.queue.length} après` : ""}</p>
+      <p className="text-xs font-semibold uppercase tracking-widest text-stamp">Enchères{phase.queue.length ? ` · encore ${phase.queue.length} après` : ""}</p>
       <p className="display mt-1 text-3xl font-semibold uppercase">
         <SpaceTag space={phase.space} />
       </p>
-      <p className="text-sm text-mist">
+      <p className="text-sm text-ink-2">
         Valeur : {isProperty(space) ? money(space.price) : "—"} · Meilleure offre :{" "}
         {phase.leader === null ? "aucune" : (
           <>
-            <b className="text-chalk">{money(phase.high)}</b> par {state.players[phase.leader].name}
+            <b className="text-ink">{money(phase.high)}</b> par {state.players[phase.leader].name}
           </>
         )}
       </p>
-      <div className="mt-3 rounded-xl bg-white/5 p-3">
+      <div className="mt-3 rounded-xl bg-ink/5 p-3">
         <p className="text-sm">
-          Au tour de <Chip colour={bidder.colour} name={bidder.name} /> <span className="text-mist">({money(bidder.cash)})</span>
+          Au tour de <Chip colour={bidder.colour} name={bidder.name} /> <span className="text-ink-2">({money(bidder.cash)})</span>
         </p>
         <div className="mt-2 flex gap-2">
           <input
@@ -322,7 +354,7 @@ function AuctionBox({ state, dispatch }: { state: GameState; dispatch: (action: 
             aria-label="Mise"
             onChange={(event) => setAmount(Math.floor(Number(event.target.value) || 0))}
           />
-          <button type="button" className="btn btn-gold" disabled={amount < min || amount > bidder.cash} onClick={() => dispatch({ t: "bid", player: bidder.id, amount })}>
+          <button type="button" className="btn btn-stamp" disabled={amount < min || amount > bidder.cash} onClick={() => dispatch({ t: "bid", player: bidder.id, amount })}>
             Miser
           </button>
           <button type="button" className="btn btn-ghost" onClick={() => dispatch({ t: "pass", player: bidder.id })}>
@@ -334,7 +366,7 @@ function AuctionBox({ state, dispatch }: { state: GameState; dispatch: (action: 
             <button
               key={extra}
               type="button"
-              className="rounded-md bg-white/10 px-2 py-1 text-xs hover:bg-white/20 disabled:opacity-30"
+              className="rounded-md bg-ink/10 px-2 py-1 text-xs hover:bg-ink/20 disabled:opacity-30"
               disabled={min + extra > bidder.cash}
               onClick={() => setAmount(min + extra)}
             >
@@ -344,7 +376,7 @@ function AuctionBox({ state, dispatch }: { state: GameState; dispatch: (action: 
         </div>
         {bidder.cash < min && <p className="mt-2 text-xs text-loss">Pas assez de liquide pour la mise minimale : il ne reste qu'à passer.</p>}
       </div>
-      <p className="mt-2 text-xs text-mist">
+      <p className="mt-2 text-xs text-ink-2">
         Encore en lice : {phase.bidders.map((id) => state.players[id].name).join(", ")}. Qui passe ne revient plus.
       </p>
     </Box>
@@ -412,20 +444,20 @@ function OfferBox({ state, offer, dispatch }: { state: GameState; offer: Offer; 
   const titles = { trade: "Proposition d'échange", loan: "Proposition de prêt", repay: "Demande de remise", renegotiate: "Renégociation", shares: "Vente de parts" };
   return (
     <Box accent>
-      <p className="text-xs font-semibold uppercase tracking-widest text-gold">{titles[offer.t]}</p>
+      <p className="text-xs font-semibold uppercase tracking-widest text-stamp">{titles[offer.t]}</p>
       <p className="mt-1 text-sm">
         De <PlayerChip state={state} id={offer.from} /> à <PlayerChip state={state} id={offer.to} />
       </p>
-      <div className="mt-3 rounded-xl bg-white/5 p-3 text-sm">{describeOffer(state, offer)}</div>
-      <p className="mt-3 text-sm text-mist">Passe l'écran à {to.name} pour qu'il réponde.</p>
+      <div className="mt-3 rounded-xl bg-ink/5 p-3 text-sm">{describeOffer(state, offer)}</div>
+      <p className="mt-3 text-sm text-ink-2">Passe l'écran à {to.name} pour qu'il réponde.</p>
       <div className="mt-2 flex flex-wrap gap-2">
-        <button type="button" className="btn btn-gold" onClick={() => dispatch({ t: "accept" })}>
+        <button type="button" className="btn btn-stamp" onClick={() => dispatch({ t: "accept" })}>
           {to.name} accepte
         </button>
         <button type="button" className="btn btn-ghost" onClick={() => dispatch({ t: "refuse" })}>
           {to.name} refuse
         </button>
-        <button type="button" className="btn btn-ghost text-mist" onClick={() => dispatch({ t: "cancelOffer" })}>
+        <button type="button" className="btn btn-ghost text-ink-2" onClick={() => dispatch({ t: "cancelOffer" })}>
           Retirer
         </button>
       </div>
@@ -435,11 +467,11 @@ function OfferBox({ state, offer, dispatch }: { state: GameState; offer: Offer; 
 
 function ManageBar({ state, who, onOpen, busy }: { state: GameState; who: PlayerId; onOpen: (panel: Panel) => void; busy: boolean }) {
   const others = activePlayers(state).length > 1;
-  const items: { id: Exclude<Panel, null>; label: string; icon: string }[] = [
-    { id: "manage", label: "Propriétés", icon: "🏗️" },
-    { id: "trade", label: "Échange", icon: "🔁" },
-    { id: "loan", label: "Prêts", icon: "🤝" },
-    { id: "shares", label: "Parts", icon: "📈" },
+  const items: { id: Exclude<Panel, null>; label: string; icon: React.ReactNode }[] = [
+    { id: "manage", label: "Propriétés", icon: <IconBuild className="h-5 w-5" /> },
+    { id: "trade", label: "Échange", icon: <IconTrade className="h-5 w-5" /> },
+    { id: "loan", label: "Prêts", icon: <IconLoan className="h-5 w-5" /> },
+    { id: "shares", label: "Parts", icon: <IconShares className="h-5 w-5" /> },
   ];
   return (
     <nav className="grid grid-cols-4 gap-2" aria-label={`Gestion de ${state.players[who].name}`}>
@@ -449,9 +481,9 @@ function ManageBar({ state, who, onOpen, busy }: { state: GameState; who: Player
           type="button"
           disabled={busy || (item.id !== "manage" && !others)}
           onClick={() => onOpen(item.id)}
-          className="flex flex-col items-center gap-1 rounded-xl border border-edge bg-panel py-2.5 text-xs font-semibold hover:border-gold/50 hover:bg-panel-2"
+          className="flex flex-col items-center gap-1 rounded-xl border border-edge bg-sheet py-2.5 text-xs font-semibold hover:border-stamp/50 hover:bg-sheet-2"
         >
-          <span className="text-lg">{item.icon}</span>
+          <span className="text-cover">{item.icon}</span>
           {item.label}
         </button>
       ))}
@@ -480,16 +512,16 @@ function PlayerCard({ state, player, highlight = false }: { state: GameState; pl
   const lent = state.loans.filter((loan) => loan.lender === player.id);
   const borrowed = state.loans.filter((loan) => loan.borrower === player.id);
   return (
-    <section className={`rounded-2xl border bg-panel p-4 ${highlight ? "border-edge" : "border-edge/60"}`}>
+    <section className={`rounded-2xl border bg-sheet p-4 ${highlight ? "border-edge" : "border-edge/60"}`}>
       <div className="flex items-start justify-between gap-2">
         <div>
           <Chip colour={player.colour} name={player.name} />
-          <p className="text-xs text-mist">
+          <p className="text-xs text-ink-2">
             Valeur nette {money(netWorth(state, player.id))}
             {player.inJail && <span className="text-loss"> · relégué</span>}
           </p>
         </div>
-        <p className="display text-3xl font-extrabold text-gold">
+        <p className="display text-3xl font-black text-cover">
           <Money value={player.cash} />
         </p>
       </div>
@@ -514,7 +546,7 @@ function PlayerCard({ state, player, highlight = false }: { state: GameState; pl
           ))}
         </div>
       )}
-      {spaces.length === 0 && <p className="mt-2 text-xs text-dim">Aucune propriété.</p>}
+      {spaces.length === 0 && <p className="mt-2 text-xs text-ink-3">Aucune propriété.</p>}
 
       {(shares.length > 0 || lent.length > 0 || borrowed.length > 0 || player.keepCards.length > 0) && (
         <ul className="mt-3 space-y-1 border-t border-edge pt-2 text-xs">
@@ -523,18 +555,18 @@ function PlayerCard({ state, player, highlight = false }: { state: GameState; pl
             return (
               <li key={`s${space}`} className="flex justify-between">
                 <span>
-                  📈 {pct} % de {BOARD[space].name}
+                  <IconShares className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />{pct} % de {BOARD[space].name}
                 </span>
-                <span className={status === "active" ? "text-gain" : "text-dim"}>{status === "active" ? "active" : status === "inactive" ? "inactive" : "suspendue"}</span>
+                <span className={status === "active" ? "text-gain" : "text-ink-3"}>{status === "active" ? "active" : status === "inactive" ? "inactive" : "suspendue"}</span>
               </li>
             );
           })}
           {lent.map((loan) => (
             <li key={`l${loan.id}`} className="flex justify-between">
               <span>
-                🤝 Prêté à {state.players[loan.borrower].name} : {money(loan.principal)}
+                <IconLoan className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />Prêté à {state.players[loan.borrower].name} : {money(loan.principal)}
               </span>
-              <span className="text-mist">
+              <span className="text-ink-2">
                 {money(loan.due)} · {loan.turnsLeft} t.
               </span>
             </li>
@@ -542,14 +574,15 @@ function PlayerCard({ state, player, highlight = false }: { state: GameState; pl
           {borrowed.map((loan) => (
             <li key={`b${loan.id}`} className={`flex justify-between ${loan.turnsLeft <= 1 ? "font-semibold text-loss" : ""}`}>
               <span>
-                💳 Dû à {state.players[loan.lender].name} {loan.turnsLeft <= 1 && "⚠"}
+                <IconLoan className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />Dû à {state.players[loan.lender].name}{" "}
+                {loan.turnsLeft <= 1 && <IconWarning className="inline h-3.5 w-3.5 align-[-2px]" />}
               </span>
               <span>
                 {money(loan.due)} · {loan.turnsLeft} t.
               </span>
             </li>
           ))}
-          {player.keepCards.length > 0 && <li>🎟️ {player.keepCards.length} carte(s) Remontée directe</li>}
+          {player.keepCards.length > 0 && <li><IconTicket className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />{player.keepCards.length} carte(s) Remontée directe</li>}
         </ul>
       )}
     </section>
@@ -559,21 +592,21 @@ function PlayerCard({ state, player, highlight = false }: { state: GameState; pl
 function Others({ state, except }: { state: GameState; except: PlayerId }) {
   const waiting = actor(state);
   return (
-    <section className="rounded-2xl border border-edge bg-panel p-2">
+    <section className="rounded-2xl border border-edge bg-sheet p-2">
       {state.players
         .filter((player) => player.id !== except)
         .map((player) => (
           <div key={player.id} className={`flex items-center justify-between rounded-lg px-2 py-1.5 text-sm ${player.bankrupt ? "opacity-40" : ""}`}>
             <span className="flex items-center gap-2">
               <Chip colour={player.colour} name={player.name} />
-              {player.id === state.active && <span className="text-xs text-gold">joue</span>}
-              {player.id === waiting && player.id !== state.active && <span className="text-xs text-gold">doit répondre</span>}
+              {player.id === state.active && <span className="text-xs text-stamp">joue</span>}
+              {player.id === waiting && player.id !== state.active && <span className="text-xs text-stamp">doit répondre</span>}
               {player.inJail && !player.bankrupt && <span className="text-xs text-loss">relégué</span>}
               {player.bankrupt && <span className="text-xs text-loss">faillite</span>}
             </span>
-            <span className="flex items-center gap-3 text-xs text-mist">
+            <span className="flex items-center gap-3 text-xs text-ink-2">
               <span>{propertiesOf(state, player.id).length} prop.</span>
-              <b className="text-chalk">
+              <b className="text-ink">
                 <Money value={player.cash} />
               </b>
             </span>
@@ -583,31 +616,31 @@ function Others({ state, except }: { state: GameState; except: PlayerId }) {
   );
 }
 
-const LOG_ICON: Record<string, string> = {
-  dice: "🎲",
-  move: "➜",
+const LOG_ICON: Record<string, React.ReactNode> = {
+  dice: <IconDice className="h-3.5 w-3.5" />,
+  move: <IconArrow className="h-3.5 w-3.5" />,
   money: "€",
-  property: "🏷️",
-  card: "🃏",
-  jail: "⬇",
-  build: "🏗️",
-  loan: "🤝",
-  shares: "📈",
-  trade: "🔁",
-  bankrupt: "💥",
-  info: "•",
+  property: <IconTag className="h-3.5 w-3.5" />,
+  card: <IconTicket className="h-3.5 w-3.5" />,
+  jail: <IconRelegation className="h-3.5 w-3.5" />,
+  build: <IconBuild className="h-3.5 w-3.5" />,
+  loan: <IconLoan className="h-3.5 w-3.5" />,
+  shares: <IconShares className="h-3.5 w-3.5" />,
+  trade: <IconTrade className="h-3.5 w-3.5" />,
+  bankrupt: <IconBurst className="h-3.5 w-3.5 text-loss" />,
+  info: <IconDot className="h-3.5 w-3.5" />,
 };
 
 function Journal({ state }: { state: GameState }) {
   const entries = state.log.slice(-80).reverse();
   return (
-    <section className="flex min-h-48 flex-1 flex-col rounded-2xl border border-edge bg-panel">
-      <h3 className="border-b border-edge px-4 py-2 text-xs font-semibold uppercase tracking-widest text-mist">Journal</h3>
+    <section className="flex min-h-48 flex-1 flex-col rounded-2xl border border-edge bg-sheet">
+      <h3 className="border-b border-edge px-4 py-2 text-xs font-semibold uppercase tracking-widest text-ink-2">Journal</h3>
       <ol className="scroll-thin max-h-72 flex-1 space-y-1 overflow-y-auto px-4 py-2 text-xs lg:max-h-none" aria-live="polite">
         {entries.map((entry, index) => (
-          <li key={state.log.length - index} className={`flex gap-2 ${index === 0 ? "text-chalk" : "text-mist"}`}>
-            <span className="w-7 shrink-0 text-dim">T{entry.turn}</span>
-            <span className="w-4 shrink-0 text-center">{LOG_ICON[entry.kind]}</span>
+          <li key={state.log.length - index} className={`flex gap-2 ${index === 0 ? "text-ink" : "text-ink-2"}`}>
+            <span className="w-7 shrink-0 text-ink-3">T{entry.turn}</span>
+            <span className="flex w-4 shrink-0 justify-center pt-px text-ink-3">{LOG_ICON[entry.kind]}</span>
             <span>{entry.text}</span>
           </li>
         ))}
